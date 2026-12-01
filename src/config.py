@@ -25,8 +25,8 @@ SAMPLES_FOR_DM = {PAPER: ("1927-01", "2013-03"),
                   "1960:01-2013:03 (paper overlap)": ("1960-01", "2013-03")}
 
 
-# Cutoff study (results_quartile/): long the top X%, short the bottom X%
-CUTOFF_RESULTS = ROOT / "results_quartile"
+# Cutoff study (results_percentile/): long the top X%, short the bottom X%
+CUTOFF_RESULTS = ROOT / "results_percentile"
 CUTOFFS = [5, 10, 20, 30, 40]          # percent in each leg; 10 = the paper's deciles
 BASELINE_CUTOFF = 10
 LAST_20 = "2006:01-2025:12 (last 20 years)"

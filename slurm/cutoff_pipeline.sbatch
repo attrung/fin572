@@ -1,5 +1,5 @@
 #!/bin/bash
-# Cutoff study (results_quartile/): top / bottom 5, 10, 20, 30, 40% instead of deciles.
+# Cutoff study (results_percentile/): top / bottom 5, 10, 20, 30, 40% instead of deciles.
 # Needs data/raw (CRSP monthly + daily, Fama-French). Run the decile pipelines first if you
 # also want the check that the 10% cutoff equals D10 - D1.
 #   sbatch slurm/cutoff_pipeline.sbatch

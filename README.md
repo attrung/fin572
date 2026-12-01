@@ -79,10 +79,10 @@ We make every table three times:
 - `nyse`: our portfolios with NYSE cut-offs (like Ken French's portfolios)
 - `dm`: Daniel's own portfolios. This lets us check our code against the paper.
 
-### Cutoff study (`results_quartile/`)
+### Cutoff study (`results_percentile/`)
 
 The same strategy, but long the top X% and short the bottom X% for X = 5, 10, 20, 30, 40
-(10% is the baseline D10 − D1, and matches it exactly). See [results_quartile/README.md](results_quartile/README.md).
+(10% is the baseline D10 − D1, and matches it exactly). See [results_percentile/README.md](results_percentile/README.md).
 
 | Step | File | What it does |
 |---|---|---|
@@ -90,12 +90,12 @@ The same strategy, but long the top X% and short the bottom X% for X = 5, 10, 20
 | 4 | `cutoff_garch.py` | GARCH volatility forecasts for each cutoff's WML. |
 | 5 | `cutoff_report.py` | All replication tables and figures per cutoff, plus the comparison across cutoffs. |
 
-Run: `sbatch slurm/cutoff_pipeline.sbatch`, or the five commands in `results_quartile/README.md`.
+Run: `sbatch slurm/cutoff_pipeline.sbatch`, or the five commands in `results_percentile/README.md`.
 
 ## Output
 
 - `results/tables_allfirm.md`, `tables_nyse.md`, `tables_dm.md`: all tables
 - `results/validation_vs_dm.csv`: how close our portfolios are to Daniel's
 - `results/figs/<version>/`: figures
-- `results_quartile/`: the cutoff study (summary tables, per-cutoff reports, figures)
+- `results_percentile/`: the cutoff study (summary tables, per-cutoff reports, figures)
 - `logs/`: download and Slurm logs

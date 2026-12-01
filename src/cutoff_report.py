@@ -9,7 +9,7 @@ Tables 1-5, worst months, bull / bear states, the dynamic strategy (Figure 5 num
 Table 7), and Figures 1, 2, 3, 5, using the same functions. Only the portfolios change:
 Table 1 / Table 4 show Losers, Winners and WML instead of D1 ... D10.
 
-Output (results_quartile/):
+Output (results_percentile/):
   summary_<scheme>.md                      comparison across cutoffs, one table per period
   comparison_<scheme>.csv                  the same numbers in long format
   figs/<scheme>/*.png                      comparison figures (cumulative WML, Sharpe ratios)

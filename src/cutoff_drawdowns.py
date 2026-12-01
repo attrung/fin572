@@ -3,7 +3,7 @@
     python src/cutoff_drawdowns.py            both breakpoint versions
     python src/cutoff_drawdowns.py allfirm
 
-Reads results_quartile/<scheme>/strategies_<X>pct.csv (written by cutoff_report.py).
+Reads results_percentile/<scheme>/strategies_<X>pct.csv (written by cutoff_report.py).
 A drawdown compounds monthly returns: wealth = cumprod(1 + r), drawdown = wealth / running peak - 1.
 For the deepest one we report the peak, trough and recovery month (first month wealth is back
 at the old peak) and its length.
@@ -13,9 +13,9 @@ scaled to 19%/yr as in Figure 5, so we also show basic 10% WML scaled to 19% for
 comparison.
 
 Output:
-  results_quartile/drawdowns_<scheme>.csv
-  results_quartile/figs/<scheme>/max_drawdowns_table.png      table: basic 10% WML (raw, 19% vol) and dyn (OOS)
-  results_quartile/figs/<scheme>/drawdowns_over_time.png      underwater chart, 10% basic vs dyn (OOS)
+  results_percentile/drawdowns_<scheme>.csv
+  results_percentile/figs/<scheme>/max_drawdowns_table.png      table: basic 10% WML (raw, 19% vol) and dyn (OOS)
+  results_percentile/figs/<scheme>/drawdowns_over_time.png      underwater chart, 10% basic vs dyn (OOS)
 """
 import sys
 
