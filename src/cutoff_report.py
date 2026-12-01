@@ -320,6 +320,19 @@ def comparison_table(stats_by_cutoff):
 # red ramp for the dynamic strategy, darker = narrower legs (built around the palette's red, #e34948)
 RED = {5: "#7a1b1b", 10: "#b02a2a", 20: "#e34948", 30: "#ec7a79", 40: "#f09c9b"}
 
+# The Sharpe-by-cutoff and dynamic-strategy figures go on slides, where they are shown about 8 cm
+# wide: a smaller canvas with larger text keeps the labels and legend readable there.
+SLIDE_SIZE = (6.4, 3.7)
+
+
+def _slide_text(fig, ax, legend_size=12, **legend):
+    fig.set_size_inches(*SLIDE_SIZE)
+    ax.title.set_fontsize(13)
+    ax.yaxis.label.set_size(12)
+    ax.tick_params(labelsize=11)
+    ax.legend(frameon=False, fontsize=legend_size, handlelength=1.6, labelspacing=0.3, **legend)
+    fig.tight_layout()
+
 
 def cumulative_by_cutoff(wml, sample, path, title, target_vol=None):
     """Running performance of WML for every cutoff: cumulative log return."""
@@ -338,7 +351,8 @@ def cumulative_by_cutoff(wml, sample, path, title, target_vol=None):
 
 def dynamic_by_cutoff(strategies, baseline_wml, which, sample, path, title):
     """Running performance of the dynamic strategy for every cutoff (reds), with the basic
-    10% WML for reference. All scaled to 19% vol over 1960-2025, as in Figure 5."""
+    10% WML for reference. All scaled to 19% vol over 1960-2025, as in Figure 5.
+    IS / OOS is in the title only; the legend says "Dynamic"."""
     fig, ax = figures._new_figure(title, "Cumulative log return")
     start = None
     for pct, strat in strategies.items():
@@ -347,15 +361,18 @@ def dynamic_by_cutoff(strategies, baseline_wml, which, sample, path, title):
         sharpe = r.mean() / r.std() * np.sqrt(12)
         ax.plot(r.index.to_timestamp(), figures.cumulative(r), color=RED[pct],
                 lw=2.6 if pct == BASELINE_CUTOFF else 1.6,
-                label=f"{which}, {name(pct)}  (SR {sharpe:.2f})",
+                label=f"Dynamic, {pct}%  (SR {sharpe:.2f})",
                 zorder=3 if pct == BASELINE_CUTOFF else 2)
     wml = dynamic.scale_to_vol(in_sample(baseline_wml, FULL), dynamic.PERFORMANCE_VOL, 12)
     wml = in_sample(wml, sample).loc[start:]        # same start as the dynamic lines
     sharpe = wml.mean() / wml.std() * np.sqrt(12)
     ax.plot(wml.index.to_timestamp(), figures.cumulative(wml), color=figures.GREY, lw=2, ls="--",
-            label=f"Basic WML, {name(BASELINE_CUTOFF)}  (SR {sharpe:.2f})", zorder=4)
+            label=f"Standard WML, {BASELINE_CUTOFF}%  (SR {sharpe:.2f})", zorder=4)
     ax.axhline(0, color=figures.GREY, lw=0.8)
-    figures._save(fig, ax, path)
+    # legend below the plot, two columns, so it never covers the lines
+    _slide_text(fig, ax, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, columnspacing=1.2)
+    fig.savefig(path, dpi=200, bbox_inches="tight")
+    plt.close(fig)
 
 
 def sharpe_by_cutoff(wml, path, title):
@@ -367,13 +384,13 @@ def sharpe_by_cutoff(wml, path, title):
                                                 (LAST_20, RECENT_COLOR, "2006–2025 (last 20 years)")]):
         sr = [in_sample(r, sample).mean() / in_sample(r, sample).std() * np.sqrt(12) for r in wml.values()]
         bars = ax.bar(x + (i - 0.5) * width, sr, width * 0.92, color=color, label=label)
-        ax.bar_label(bars, fmt="%.2f", fontsize=8, color=figures.INK, padding=2)
+        ax.bar_label(bars, fmt="%.2f", fontsize=10, color=figures.INK, padding=2)
     ax.set_xticks(x, [name(p) for p in wml])
     ax.axhline(0, color=figures.GREY, lw=0.8)
     ax.grid(axis="x", visible=False)
-    ax.legend(frameon=False, fontsize=9, loc="upper right")   # tallest bars are on the left
-    fig.tight_layout()
-    fig.savefig(path, dpi=160)
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.08)                    # room for the bar labels
+    _slide_text(fig, ax, loc="upper right")                   # tallest bars are on the left
+    fig.savefig(path, dpi=200)
     plt.close(fig)
 
 
@@ -394,12 +411,13 @@ def comparison_figures(scheme, wml, strategies):
         baseline = wml[BASELINE_CUTOFF]
         for which, tag in [("dyn (IS)", "dyn_is"), ("dyn (OOS)", "dyn_oos")]:
             first = in_sample(strategies[BASELINE_CUTOFF][which], FULL).first_valid_index().year
+            kind = which.replace("dyn ", "")                     # "(IS)" / "(OOS)"
             dynamic_by_cutoff(strategies, baseline, which, FULL,
                               folder / f"{tag}_cumulative_{first}-2025.png",
-                              f"Dynamic strategy {which} by cutoff, {first}–2025 ({label}, 19% vol)")
+                              f"Dynamic {kind} by cutoff, {first}–2025 ({scheme}, 19% vol)")
             dynamic_by_cutoff(strategies, baseline, which, LAST_20,
                               folder / f"{tag}_cumulative_2006-2025.png",
-                              f"Dynamic strategy {which} by cutoff, 2006–2025 ({label}, 19% vol)")
+                              f"Dynamic {kind} by cutoff, 2006–2025 ({scheme}, 19% vol)")
 
 
 # --------------------------------------------------------------------------- main

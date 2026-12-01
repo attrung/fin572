@@ -81,6 +81,41 @@ The full set (alpha, beta, skewness, Table 3 and 5 coefficients, worst months of
 illiquid losers, so costs would hit them hardest. With NYSE breakpoints the extreme legs
 hold *more* stocks (5%: about 390 per leg), because small Nasdaq stocks pile into the tails.
 
+## Follow-up analysis: drawdowns and why dynamic works
+
+Done after the main study, to give context for the report. The write-up is
+`results_percentile_context_notes.docx`; the drawdowns come from `src/cutoff_drawdowns.py`. Numbers below are
+allfirm, 10% cutoff, 1972–2025 (when the out-of-sample dynamic strategy exists), unless stated.
+
+- **Volatility scaling does most of the work.** Sharpe ratio 0.68 (WML) → 1.05 (cvol, scale by 1 / volatility)
+  → 1.13 (scale by 1 / variance), matching the paper's Table 7 (0.68 → 1.04 → 1.13). Adding the return forecast
+  (bear market × market variance) out-of-sample gives 1.12, so no extra gain over 1972–2025; it adds value only
+  in-sample (1.18) and since 2006 (0.72 vs 0.65). In the paper it adds about half of the gain over cvol.
+  Likely reason: our expanding regression starts in 1960 with only 12 bear months before 1972, so the forecast
+  coefficient is only precise after 2009; the paper's starts in 1927 and learns from the 1930s crashes.
+  Our GARCH-based variance forecast does slightly worse than the paper's 126-day variance (1.08 vs 1.12).
+- **Crashes are partly predictable.** Bear × market variance predicts WML (t = −6.1). WML averages −4.6% a month in
+  bear, high-variance months vs +2.2% in bull months. 8 of WML's 15 worst months were in that state; all 15 came
+  after above-median WML volatility.
+- **Last 20 years, trends across all 10 runs (5 cutoffs × 2 schemes):** dynamic (OOS) Sharpe falls by about
+  40–50% in every run; the ranking by cutoff holds in both periods; the bear-market crash effect got stronger;
+  dynamic beats cvol in all 10 runs since 2006 but not before.
+- **5% vs 10%:** 5% earns more in bull states and loses more in bear, high-variance states. Dynamic keeps the
+  first and avoids the second, so the 5% advantage widens (dynamic OOS Sharpe 0.92 vs 0.67 in 2006–2025, against
+  0.51 vs 0.33 for basic WML).
+- **Drawdowns (at 19% vol within each window):** basic 10% WML −62% (2009, 15 years to recover); cvol −35%;
+  dynamic (OOS) −31% (5%), −33% (10%), −42% (40%). Dynamic avoids 2009 but has slow multi-year declines instead.
+  Its drawdowns deepen as the cutoff widens, in both windows and both schemes.
+
+**Open items for when we return:**
+- *Drawdown figure scaling.* `figs/<scheme>/max_drawdowns_table.png` scales on the full sample, where dynamic ran at
+  only ~11% vol in 2006–2025, so its 2006–2025 depths look shallower (−14% to −20%) than at equal risk (−23% to
+  −38%). The context notes use equal-risk numbers; the figure could be switched to match.
+- *Trading costs.* Everything is gross (as in the paper); our CRSP download has no bid/ask or volume. A break-even
+  cost (turnover × cost per trade that removes each advantage) would test 5% vs 10% and dynamic vs cvol.
+- *Rebalancing frequency* (on hold): vary how often the dynamic weight is updated and how often the legs are
+  re-formed, as a grid around the monthly × monthly baseline.
+
 ## Files
 
 | File | Contents |
@@ -97,6 +132,10 @@ hold *more* stocks (5%: about 390 per leg), because small Nasdaq stocks pile int
 | `figs/<scheme>/dyn_is_cumulative_1960-2025.png`, `dyn_oos_cumulative_1972-2025.png` | Running performance of the dynamic strategy, all cutoffs (reds), with basic 10% WML (dashed grey); all at 19% vol |
 | `figs/<scheme>/dyn_*_cumulative_2006-2025.png` | The same for the last 20 years |
 | `figs/<scheme>/<X>pct/fig*.png` | The replication's Figures 1, 2, 3, 5 for one cutoff |
+| `drawdowns_<scheme>.csv` | Max drawdown (depth, peak, trough, recovery, months under water) for every strategy and cutoff, 1960–2025 and 2006–2025 |
+| `figs/<scheme>/max_drawdowns_table.png` | Max drawdown table: basic 10% WML (raw and 19% vol) and dynamic (OOS) by cutoff |
+| `figs/<scheme>/drawdowns_over_time.png` | Drawdown from previous peak over time: basic 10% WML vs dynamic (OOS) at 5, 10, 40% |
+| `results_percentile_context_notes.docx` | Context notes for the report (text and tables) |
 
 ## How to rerun
 
@@ -107,6 +146,7 @@ python cutoff_portfolios.py daily     # daily legs (~30 min)
 python cutoff_portfolios.py check     # 10% legs vs D1/D10 (needs the decile files)
 python cutoff_garch.py                # GARCH for 10 series (~10 min with 12 cores)
 python cutoff_report.py               # all tables and figures (~2 min)
+python cutoff_drawdowns.py            # drawdown CSVs and figures (seconds; needs cutoff_report.py first)
 ```
 
 On Adroit: `sbatch slurm/cutoff_pipeline.sbatch`. The cutoffs and the last-20-years period are set in `src/config.py`.
